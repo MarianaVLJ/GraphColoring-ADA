@@ -1,7 +1,6 @@
-﻿
-
 import os
-import matplotlib.pyplot as plt  
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 import networkx as nx
 from grafo import validar_coloreo
 
@@ -51,6 +50,7 @@ def visualizar_grafo(
     ruta_guardado=None,
     mostrar=True,
     semilla_layout=42,
+    devolver_figura=False,
 ):
     """Visualiza el grafo con los colores asignados en diccionario {vertice: color}.
 
@@ -61,6 +61,7 @@ def visualizar_grafo(
         ruta_guardado (str, optional): Ruta PNG/PDF para guardar la figura.
         mostrar (bool): Si es True, abre la ventana gráfica con plt.show().
         semilla_layout (int): Semilla para que la posición de nodos sea fija.
+        devolver_figura (bool): Devuelve una Figure sin abrir una ventana.
     """
     if not grafo:
         print("El grafo está vacío; no hay nodos para visualizar.")
@@ -76,7 +77,11 @@ def visualizar_grafo(
     colores_nodos = [_obtener_color_hex(coloreo[u]) for u in nodos]
     num_colores = len(set(coloreo.values()))
 
-    fig, ax = plt.subplots(figsize=(7, 5))
+    if devolver_figura:
+        fig = Figure(figsize=(7, 5))
+        ax = fig.subplots()
+    else:
+        fig, ax = plt.subplots(figsize=(7, 5))
     nx.draw_networkx_edges(G, pos, ax=ax, edge_color="#868E96", width=1.5, alpha=0.8)
     nx.draw_networkx_nodes(
         G,
@@ -94,13 +99,17 @@ def visualizar_grafo(
 
     ax.set_title(f"{titulo}\n(Colores utilizados: {num_colores})", fontsize=12, fontweight="bold")
     ax.axis("off")
-    plt.tight_layout()
+    fig.tight_layout()
 
     if ruta_guardado:
         carpeta = os.path.dirname(ruta_guardado)
         if carpeta:
             os.makedirs(carpeta, exist_ok=True)
-        plt.savefig(ruta_guardado, dpi=200, bbox_inches="tight")
+        fig.savefig(ruta_guardado, dpi=200, bbox_inches="tight")
+
+    # Una interfaz puede incrustar la figura sin abrir otra ventana.
+    if devolver_figura:
+        return fig
 
     if mostrar:
         plt.show()
@@ -115,9 +124,11 @@ def comparar_coloreos(
     ruta_guardado=None,
     mostrar=True,
     semilla_layout=42,
+    devolver_figura=False,
 ):
     """Dibuja lado a lado el coloreo de Backtracking vs. Welsh-Powell
-    usando exactamente las mismas coordenadas de nodos para facilitar la comparación."""
+    usando exactamente las mismas coordenadas de nodos para facilitar la comparación.
+    Con devolver_figura=True, devuelve una Figure sin abrir una ventana."""
     if not grafo:
         print("El grafo está vacío; no hay nodos para visualizar.")
         return
@@ -129,7 +140,11 @@ def comparar_coloreos(
     pos = nx.spring_layout(G, seed=semilla_layout)
     nodos = list(G.nodes())
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+    if devolver_figura:
+        fig = Figure(figsize=(12, 5))
+        axes = fig.subplots(1, 2)
+    else:
+        fig, axes = plt.subplots(1, 2, figsize=(12, 5))
     configuraciones = [
         (axes[0], coloreo_bt, "Backtracking (Óptimo Exacto)"),
         (axes[1], coloreo_wp, "Heurística de Welsh-Powell"),
@@ -156,13 +171,17 @@ def comparar_coloreos(
         ax.set_title(f"{subtitulo}\nColores: {num_colores}", fontsize=11, fontweight="bold")
         ax.axis("off")
 
-    plt.tight_layout()
+    fig.tight_layout()
 
     if ruta_guardado:
         carpeta = os.path.dirname(ruta_guardado)
         if carpeta:
             os.makedirs(carpeta, exist_ok=True)
-        plt.savefig(ruta_guardado, dpi=200, bbox_inches="tight")
+        fig.savefig(ruta_guardado, dpi=200, bbox_inches="tight")
+
+    # Una interfaz puede incrustar la figura sin abrir otra ventana.
+    if devolver_figura:
+        return fig
 
     if mostrar:
         plt.show()

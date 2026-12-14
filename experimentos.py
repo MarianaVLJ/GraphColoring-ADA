@@ -1,23 +1,14 @@
-﻿import csv
+import csv
 import os
-import random
 import time
 from algoritmos.welsh_powell import welsh_powell
 from algoritmos.backtracking import backtracking_detallado
-
-def generar_grafo(n, densidad, semilla=None):
-    rng = random.Random(semilla)
-    grafo = {i: [] for i in range(n)}
-    for i in range(n):
-        for j in range(i + 1, n):
-            if rng.random() < densidad:
-                grafo[i].append(j)
-                grafo[j].append(i)
-    return grafo
+from generador import generar_grafo
+from grafo import validar_coloreo
 
 def ejecutar_experimentos(ruta_csv="resultados/resultados_experimentos.csv", limite_segundos=5.0):
     """Compara los algoritmos y registra sus resultados."""
-    os.makedirs(os.path.dirname(ruta_csv), exist_ok=True)
+    os.makedirs(os.path.dirname(ruta_csv) or ".", exist_ok=True)
 
     tamanos = [5, 10, 15, 20, 25, 30]
     densidades = [0.2, 0.5, 0.8]
@@ -33,7 +24,7 @@ def ejecutar_experimentos(ruta_csv="resultados/resultados_experimentos.csv", lim
 
                 # --- 1. Ejecutar Welsh-Powell ---
                 inicio_wp = time.perf_counter()
-                colores_wp, _ = welsh_powell(grafo)
+                colores_wp, coloreo_wp = welsh_powell(grafo)
                 tiempo_wp_ms = (time.perf_counter() - inicio_wp) * 1000
 
                 # --- 2. Ejecutar Backtracking sobre el MISMO grafo ---
@@ -43,6 +34,19 @@ def ejecutar_experimentos(ruta_csv="resultados/resultados_experimentos.csv", lim
 
                 timeout_bt = res_bt["timeout"]
                 colores_bt = res_bt["numero_colores"]
+
+                # Validar fuera de los intervalos de medicion.
+                caso = f"n={n}, d={d}, repeticion={rep + 1}"
+                if (not validar_coloreo(grafo, coloreo_wp)
+                        or colores_wp != len(set(coloreo_wp.values()))):
+                    raise ValueError(f"Coloreo Welsh-Powell invalido: {caso}")
+                if not timeout_bt:
+                    coloreo_bt = res_bt["coloreo"]
+                    if (not validar_coloreo(grafo, coloreo_bt)
+                            or colores_bt != len(set(coloreo_bt.values()))):
+                        raise ValueError(f"Coloreo Backtracking invalido: {caso}")
+                    if colores_bt > colores_wp:
+                        raise ValueError(f"Inconsistencia con el optimo: {caso}")
 
                 # --- 3. Calcular métricas respecto al óptimo ---
                 if not timeout_bt and colores_bt is not None:
