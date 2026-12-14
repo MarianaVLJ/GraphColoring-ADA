@@ -111,3 +111,35 @@ Cada integrante deberá trabajar en su rama correspondiente y realizar un Pull R
 ## Estado del proyecto
 
 En desarrollo.
+
+## Interfaz grafica
+
+Para ejecutar la demostracion interactiva:
+
+    python interfaz.py
+
+La interfaz permite:
+- Seleccionar el grafo corona como contraejemplo.
+- Generar grafos aleatorios configurando vertices, densidad y semilla.
+- Comparar Backtracking y Welsh-Powell sobre el mismo grafo.
+- Visualizar los coloreos obtenidos.
+- Comparar tiempos, cantidad de colores y optimalidad.
+- Guardar las visualizaciones.
+
+## Ejecucion de experimentos
+
+    python main.py
+
+Se utilizan 180 grafos distribuidos en 18 configuraciones.
+Ambos algoritmos trabajan sobre los mismos grafos y sus
+coloreos son validados fuera de la medicion de tiempos.
+
+## Validacion automatizada
+
+    python -m pytest tests/ -p no:sugar -q
+
+Resultado de la revision final:
+- 79 pruebas aprobadas.
+- 161 subpruebas aprobadas.
+- 180 casos experimentales completados sin timeout.
+
